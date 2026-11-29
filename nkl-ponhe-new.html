@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>NKL PHONE</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial} body{background:#111;display:flex;justify-content:center;align-items:center;min-height:100vh}
+#phone{width:390px;max-width:100vw;height:820px;max-height:100vh;background:#000;border-radius:35px;border:8px solid #222;overflow:hidden;position:relative;display:flex;flex-direction:column}
+#status{height:32px;background:#000;color:#fff;display:flex;justify-content:space-between;align-items:center;padding:0 18px;font-size:12px;font-weight:700;z-index:20}
+#screen{flex:1;background:linear-gradient(180deg,#1a237e,#7c4dff,#00bcd4);overflow:hidden;position:relative}
+#home{height:100%;padding:14px;padding-bottom:90px;overflow-y:auto}
+#widgetHora{background:rgba(255,255,255,.95);border-radius:20px;padding:14px;text-align:center;margin-bottom:12px}
+#widgetHora b{font-size:38px} #widgetHora p{font-size:12px;color:#555}
+#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.app{display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer}
+.icon{width:56px;height:56px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:28px;color:#fff;box-shadow:0 4px 10px rgba(0,0,0,.3)}
+.app span{font-size:10px;color:#fff;text-shadow:0 1px 3px #000;text-align:center;line-height:1.1}
+#dock{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.45);backdrop-filter:blur(10px);padding:10px 14px;display:flex;justify-content:space-around;z-index:10}
+#searchBar{background:rgba(255,255,255,.95);border-radius:25px;padding:10px 14px;display:flex;gap:8px;margin-bottom:12px;cursor:pointer}
+#allAppsBtn{background:#fff;color:#000;border:none;padding:10px;border-radius:20px;width:100%;font-weight:900;margin-top:10px}
+#win{position:absolute;inset:0;background:#fff;display:none;flex-direction:column;z-index:30}
+#winHead{background:#111;color:#fff;padding:10px 12px;display:flex;justify-content:space-between;align-items:center}
+#winHead button{background:#ff1744;border:none;color:#fff;padding:8px 12px;border-radius:20px;font-weight:900}
+#winBody{flex:1;overflow-y:auto;padding:12px}
+.btn{width:100%;padding:12px;border:none;border-radius:12px;font-weight:900;margin:6px 0;cursor:pointer}
+.storeCard{background:#f5f5f5;border-radius:15px;padding:12px;display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.storeCard .icon{width:50px;height:50px;flex-shrink:0}
+.chatMsg{background:#dcf8c6;padding:8px 12px;border-radius:15px;margin:6px 0;max-width:80%;font-size:14px}
+.chatMsg.bot{background:#fff;border:1px solid #ddd}
+input,select,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #ddd;margin:6px 0}
+#perm{position:absolute;inset:0;background:rgba(0,0,0,.85);z-index:100;display:none;align-items:center;justify-content:center;padding:20px}
+#permBox{background:#fff;border-radius:20px;padding:20px;text-align:center;max-width:320px;width:100%}
+.fileItem{background:#f0f0f0;padding:10px;border-radius:10px;margin:6px 0;display:flex;justify-content:space-between}
+.galImg{width:100%;height:110px;object-fit:cover;border-radius:12px;background:#ddd}
+.contacto{display:flex;gap:10px;align-items:center;background:#f5f5f5;padding:10px;border-radius:15px;margin-bottom:8px;cursor:pointer}
+.avatar{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;color:#fff;flex-shrink:0}
+#callScreen{position:absolute;inset:0;background:#111;color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:50;text-align:center;padding:20px}
+.tecla{flex:1;padding:18px 0;background:#fff;border:1px solid #000;border-radius:0 0 10px 10px;text-align:center;font-weight:900;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="phone">
+<div id="status"><span id="horaTop">12:00</span><span>NKL PHONE 📱</span><span id="paisTop">México</span></div>
+<div id="screen">
+<div id="home">
+<div id="widgetHora"><p id="fechaTxt">Hoy</p><b id="horaGrande">--:--</b><p id="zonaTxt">Naucalpan • México</p><p>🌤️ 22° • Naucalpan</p></div>
+<div id="searchBar" onclick="abrirApp('Google')">🔍 <span style="color:#888">Buscar en Google...</span></div>
+<div id="grid"></div>
+<button id="allAppsBtn" onclick="abrirApp('NKL Store')">📱 VER TODAS LAS APPS (120) →</button>
+</div>
+<div id="dock"></div>
+<div id="win"><div id="winHead"><b id="winTitle">App</b><button onclick="cerrarApp()">✕ CERRAR</button></div><div id="winBody"></div></div>
+<div id="callScreen">
+<div id="callAvatar" style="width:110px;height:110px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;font-size:60px">👤</div>
+<h2 id="callNombre" style="margin-top:14px">Contacto</h2>
+<p id="callEstado" style="color:#aaa;margin:6px 0">Llamando...</p>
+<p id="callTiempo" style="font-size:28px;font-weight:900">00:00</p>
+<p id="callTextoIA" style="background:#222;padding:12px;border-radius:12px;margin:12px 0;font-size:14px;min-height:50px">...</p>
+<button class="btn" style="background:#25D366;color:#fff" onclick="hablarIA()">🎤 HABLAR CON LA IA</button>
+<button class="btn" style="background:#ff1744;color:#fff;width:70px;height:70px;border-radius:50%;font-size:28px" onclick="colgar()">📞</button>
+<p style="font-size:11px;color:#888">Solo llamada de voz • Sin videollamada</p>
+</div>
+<div id="perm"><div id="permBox"><div style="font-size:50px" id="permIcon">🎤</div><h3 id="permTitulo">Permiso</h3><p id="permTxt" style="margin:10px 0;color:#555;font-size:14px"></p><p style="font-size:11px;color:#ff6d00">⚠️ Al darle PERMITIR, Chrome te va a pedir el permiso REAL.</p><button class="btn" style="background:#25D366;color:#fff" onclick="permSiReal()">✅ PERMITIR - PERMISO REAL</button><button class="btn" style="background:#eee" onclick="permNo()">❌ RECHAZAR</button></div></div>
+<input type="file" id="fileReal" accept="image/*" style="display:none" onchange="fotoRealElegida(event)">
+</div>
+</div>
+<script>
+let pais = "America/Mexico_City";
+try{ pais = Intl.DateTimeFormat().resolvedOptions().timeZone || "America/Mexico_City"; }catch(e){ pais="America/Mexico_City"; }
+let permisos = {voz:false, galeria:false, hora:false};
+let DEFAULT_APPS = ["NKL Store","NKL-tsApp","Ajustes","Cámara","Chrome","Google","Galería","Archivos","Reloj","Calculadora","Notas","YouTube","NKL Music"];
+let instaladas;
+try{ instaladas = JSON.parse(localStorage.getItem('nkl_instaladas')||'[]'); if(!Array.isArray(instaladas) || instaladas.length==0) instaladas = DEFAULT_APPS.slice(); }catch(e){ instaladas = DEFAULT_APPS.slice(); }
+let notas=[]; try{ notas = JSON.parse(localStorage.getItem('nkl_notas')||'[]'); }catch(e){ notas=[]; }
+let archivos=["Foto vacaciones.jpg","Tarea.pdf","Música NKL.mp3","Video fiesta.mp4"];
+try{ let a=JSON.parse(localStorage.getItem('nkl_archivos')||'[]'); if(a.length) archivos=a; }catch(e){}
+let galeria=[]; try{ galeria = JSON.parse(localStorage.getItem('nkl_galeria')||'[]'); }catch(e){ galeria=[]; }
+let contactos = [
+{nombre:"Mamá ❤️", emoji:"👩", color:"#e91e63", estado:"En línea", ultimo:"Te quiero hijo 💕"},
+{nombre:"Mejor Amigo 🎮", emoji:"😎", color:"#ff9800", estado:"En línea", ultimo:"¿Jugamos NKL WORLD?"},
+{nombre:"NKL IA 🤖", emoji:"🤖", color:"#7c4dff", estado:"En línea", ultimo:"Soy tu IA, llámame 📞"},
+{nombre:"Crush 💘", emoji:"🥰", color:"#ff4081", estado:"Hace 2 min", ultimo:"Jajaja qué chido 😂"},
+{nombre:"Profe 📚", emoji:"👨‍🏫", color:"#3f51b5", estado:"Hace 10 min", ultimo:"Recuerda tu tarea"},
+{nombre:"Grupo NKL WORLD 🌍", emoji:"🌍", color:"#00bcd4", estado:"5 en línea", ultimo:"Alguien juega?"},
+{nombre:"Papá 👨", emoji:"👨", color:"#607d8b", estado:"Hace 1 hora", ultimo:"¿Ya comiste?"},
+{nombre:"Hermano/a 👧", emoji:"🧒", color:"#4caf50", estado:"En línea", ultimo:"Te gané 😜"}
+];
+let contactoActual = contactos[2];
+let chatsPorContacto = {};
+contactos.forEach(c=>{ chatsPorContacto[c.nombre]=[{de:'bot',txt:'Hola soy '+c.nombre+' 👋'}]; });
+let llamadaActiva=false, llamadaTimer=null, llamadaSeg=0, streamVoz=null;
+let puntosJuego=0, respuestaMate=0, contadorVal=0, likesClipVal=0;
+let TODAS = [
+["NKL Store","🏪","Tienda"],["NKL-tsApp","💬","Chats"],["Ajustes","⚙️","Sistema"],["Cámara","📷","Sistema"],["Chrome","🌐","Navegador"],["Google","🔍","Buscador"],["Galería","🖼️","Fotos"],["Archivos","📁","Sistema"],["Reloj","⏰","Sistema"],["Calculadora","🧮","Utilidad"],["Notas","📝","Utilidad"],["YouTube","▶️","Videos"],["NKL Music","🎵","Música"],["NKL Maps","🗺️","Mapas"],["Contactos","👤","Sistema"],["Mensajes","💌","Chats"],["Teléfono","📞","Comunicación"],["Gmail","📧","Comunicación"],
+["NKL IA","🧠","IA"],["ChatGPT NKL","🤖","IA"],["Gemini NKL","✨","IA"],["Copilot NKL","💡","IA"],["NKL Foto IA","🎨","IA"],["NKL Voz IA","🎙️","IA"],["NKL Traductor","🌍","IA"],["NKL Escritor","✍️","IA"],["NKL Código","💻","IA"],["NKL Tutor","📚","IA"],
+["Telegram NKL","✈️","Chats"],["Discord NKL","🎮","Chats"],["Messenger NKL","💬","Chats"],["Signal NKL","🔒","Chats"],["NKL Chat Grupal","👥","Chats"],["NKL VideoLlamada","📹","Comunicación"],["Zoom NKL","🎥","Comunicación"],["Meet NKL","📞","Comunicación"],["Skype NKL","☎️","Comunicación"],["NKL Correo","✉️","Comunicación"],
+["TikTok NKL","🎬","Videos"],["Instagram NKL","📸","Videos"],["Twitch NKL","🟣","Videos"],["Netflix NKL","🎬","Videos"],["Disney+ NKL","🏰","Videos"],["NKL Reels","🎞️","Videos"],["NKL Shorts","⚡","Videos"],["NKL Pelis","🍿","Videos"],["NKL TV","📺","Videos"],["NKL Clips","✂️","Videos"],
+["Drive NKL","☁️","Archivos"],["Dropbox NKL","📦","Archivos"],["NKL PDF","📄","Archivos"],["NKL Fotos Pro","🖼️","Archivos"],["NKL Nube","☁️","Archivos"],["NKL Descargas","⬇️","Archivos"],["NKL Comprimir","🗜️","Archivos"],["NKL Scanner","📷","Archivos"],
+["NKL Banco","🏦","Finanzas"],["NKL Pagar","💳","Finanzas"],["NKL Monedas","🪙","Finanzas"],["NKL Tienda Ropa","👕","Tienda"],["NKL Comida","🍔","Comida"],["NKL Taxi","🚕","Transporte"],["NKL Juegos","🎮","Juegos"],["NKL Futbol","⚽","Deportes"],["NKL Clima","🌦️","Clima"],["NKL Salud","❤️","Salud"],
+["NKL Aprende","📖","Educación"],["NKL Inglés","🇺🇸","Educación"],["NKL Matemáticas","➗","Educación"],["NKL Música Pro","🎧","Música"],["Spotify NKL","🎶","Música"],["NKL Radio","📻","Música"],["NKL Podcast","🎙️","Música"],["NKL Noticias","📰","Noticias"],["NKL Calendario","📅","Sistema"],["NKL Linterna","🔦","Sistema"],["NKL Brújula","🧭","Sistema"],["NKL Grabadora","🎤","Sistema"],["NKL Batería","🔋","Sistema"],["NKL Seguridad","🛡️","Sistema"],["NKL Temas","🎨","Sistema"],["NKL Fondos","🌄","Sistema"],
+["NKL Emojis","😂","Diversión"],["NKL Memes","🤣","Diversión"],["NKL Horóscopo","🔮","Diversión"],["NKL Amor","💘","Diversión"],["NKL Mascotas","🐶","Diversión"],["NKL Cocina","🍳","Comida"],["NKL Viajes","✈️","Viajes"],["NKL Hotel","🏨","Viajes"],["NKL Casa","🏠","Hogar"],["NKL Trabajo","💼","Trabajo"],["NKL Notas Voz","🗣️","Utilidad"],["NKL QR","🔳","Utilidad"],["NKL VPN","🔐","Utilidad"],["NKL Antivirus","🦠","Utilidad"],["NKL Limpiador","🧹","Utilidad"],["NKL Reloj Mundial","🌍","Utilidad"],["NKL Contador","🔢","Utilidad"],["NKL Dibujo","🖌️","Diversión"],["NKL Piano","🎹","Música"],["NKL Guitarra","🎸","Música"],["NKL Radio FM","📻","Música"],["NKL Chat IA Voz","🗣️","IA"],["NKL Video IA","🎥","IA"],["NKL Chat Secreto","🕵️","Chats"],["NKL Comunidad","🌐","Chats"],["NKL Foro","💭","Chats"],["NKL Escuela","🏫","Educación"],["NKL Biblioteca","📚","Educación"],["NKL Diccionario","📖","Educación"],["NKL Traductor Voz","🎤","IA"],["NKL Asistente","🤖","IA"],["NKL Detector IA","🔍","IA"],["NKL Creador Apps","🛠️","IA"]
+];
+TODAS = TODAS.slice(0,120);
+function colorPor(cat){ return {Tienda:'#ff6d00',Chats:'#25D366',Sistema:'#607d8b',IA:'#7c4dff',Videos:'#ff1744',Archivos:'#ff9800',Comunicación:'#00bcd4',Navegador:'#4285F4',Buscador:'#4285F4',Música:'#e91e63',Mapas:'#4caf50',Fotos:'#9c27b0',Utilidad:'#795548',Finanzas:'#00c853',Deportes:'#ff5722',Clima:'#03a9f4',Salud:'#f44336',Educación:'#3f51b5',Juegos:'#9e9e9e',Comida:'#ff9800',Transporte:'#ffc107',Noticias:'#37474f',Diversión:'#ff4081',Viajes:'#00bcd4',Hogar:'#8d6e63',Trabajo:'#455a64'}[cat]||'#333'; }
+function guardar(){ try{ localStorage.setItem('nkl_instaladas',JSON.stringify(instaladas)); localStorage.setItem('nkl_notas',JSON.stringify(notas)); localStorage.setItem('nkl_archivos',JSON.stringify(archivos)); localStorage.setItem('nkl_galeria',JSON.stringify(galeria)); }catch(e){} }
+function renderHome(){
+  let g=document.getElementById('grid'); if(!g) return; g.innerHTML='';
+  let lista = instaladas.length ? instaladas : DEFAULT_APPS;
+  lista.slice(0,12).forEach(n=>{ let a=TODAS.find(x=>x[0]==n)||[n,'📱','App']; let d=document.createElement('div'); d.className='app'; d.onclick=()=>abrirApp(n); d.innerHTML=`<div class="icon" style="background:${colorPor(a[2])}">${a[1]}</div><span>${n}</span>`; g.appendChild(d); });
+  let viejo=document.getElementById('misInstaladas'); if(viejo) viejo.remove();
+  if(lista.length>12){
+    let seccion=document.createElement('div'); seccion.id='misInstaladas';
+    seccion.innerHTML=`<div style="background:#fff;border-radius:15px;padding:12px;margin-top:12px"><h3 style="color:#111;margin-bottom:10px">✅ MIS APPS INSTALADAS (${lista.length-12})</h3><div id="gridInstaladas" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px"></div></div>`;
+    document.getElementById('home').insertBefore(seccion, document.getElementById('allAppsBtn'));
+    let gi=document.getElementById('gridInstaladas');
+    lista.slice(12).forEach(n=>{ let a=TODAS.find(x=>x[0]==n)||[n,'📱','App']; let d=document.createElement('div'); d.className='app'; d.onclick=()=>abrirApp(n); d.innerHTML=`<div class="icon" style="background:${colorPor(a[2])}">${a[1]}</div><span style="color:#111;text-shadow:none">${n}</span>`; gi.appendChild(d); });
+  }
+  let dock=document.getElementById('dock'); dock.innerHTML='';
+  ['NKL-tsApp','Chrome','Cámara','NKL Store'].forEach(n=>{ let a=TODAS.find(x=>x[0]==n); let d=document.createElement('div'); d.className='app'; d.onclick=()=>abrirApp(n); d.innerHTML=`<div class="icon" style="background:${colorPor(a[2])}">${a[1]}</div>`; dock.appendChild(d); });
+}
+// SOLO LA FUNCIÓN DE CADA APP - SIN MINI APP GENÉRICA
+function contenidoAppReal(nombre, cat){
+  if(nombre=='NKL Clips') return `<h2>✂️ NKL Clips</h2><p>Creador de clips:</p><input id="clipTxt" placeholder="¿De qué es tu clip? Ej: Mi golazo"><select id="clipEmoji"><option>⚽</option><option>🎮</option><option>😂</option><option>🐶</option><option>🎵</option></select><button class="btn" style="background:#ff1744;color:#fff" onclick="crearClip()">✂️ CREAR MI CLIP</button><div id="resClip" style="background:#000;color:#fff;padding:20px;border-radius:15px;text-align:center">Tu clip aparece aquí</div><button class="btn" onclick="likeClip()">❤️ ME GUSTA (<span id="likesClip">0</span>)</button>`;
+  if(nombre=='NKL Reels') return `<h2>🎞️ NKL Reels</h2><div style="background:#000;color:#fff;padding:20px;border-radius:15px;text-align:center;font-size:40px">🎞️<br><span style="font-size:14px">Reel: Gato bailando</span></div><button class="btn" style="background:#ff1744;color:#fff" onclick="likeReel(this)">❤️ LIKE</button><button class="btn" onclick="siguienteReel()">⏭️ SIGUIENTE REEL</button><p id="resReel"></p>`;
+  if(nombre=='NKL Shorts') return `<h2>⚡ NKL Shorts</h2><div style="background:#111;color:#fff;padding:25px;border-radius:15px;text-align:center">⚡ Short de 15 segundos</div><button class="btn" style="background:#ffcc00" onclick="verShort()">▶️ VER OTRO SHORT</button><p id="resShort"></p>`;
+  if(nombre=='NKL TV') return `<h2>📺 NKL TV</h2><button class="btn" onclick="verCanal('NKL Deportes')">⚽ NKL Deportes</button><button class="btn" onclick="verCanal('NKL Música')">🎵 NKL Música</button><button class="btn" onclick="verCanal('NKL Noticias')">📰 NKL Noticias</button><button class="btn" onclick="verCanal('NKL Juegos')">🎮 NKL Juegos</button><p id="resTV"></p>`;
+  if(nombre=='NKL Pelis') return `<h2>🍿 NKL Pelis</h2><button class="btn" onclick="verPeli('NKL: La Aventura')">🍿 NKL: La Aventura</button><button class="btn" onclick="verPeli('El Teléfono Mágico')">📱 El Teléfono Mágico</button><button class="btn" onclick="verPeli('Super NKL')">🦸 Super NKL</button><p id="resPeli"></p>`;
+  if(nombre=='TikTok NKL') return `<h2>🎬 TikTok NKL</h2><div style="background:#000;color:#fff;padding:20px;border-radius:15px;text-align:center">🎬 Baile viral NKL</div><button class="btn" style="background:#000;color:#fff" onclick="likeTikTok()">❤️ LIKE • 💬 COMENTAR</button><p id="resTikTok"></p>`;
+  if(nombre=='Instagram NKL') return `<h2>📸 Instagram NKL</h2><div style="background:#f5f5f5;padding:12px;border-radius:12px">📸 Foto de @nkl.oficial<br>❤️ 1.2M likes</div><button class="btn" style="background:#e91e63;color:#fff" onclick="likeInsta()">❤️ DAR LIKE</button><button class="btn" onclick="comentarInsta()">💬 COMENTAR</button><p id="resInsta"></p>`;
+  if(nombre=='Twitch NKL') return `<h2>🟣 Twitch NKL - En Vivo</h2><p>🔴 EN VIVO: Jugando NKL WORLD - 5,432 viendo</p><input id="twitchTxt" placeholder="Escribe en el chat en vivo..."><button class="btn" style="background:#9146ff;color:#fff" onclick="chatTwitch()">💬 ENVIAR AL CHAT</button><p id="resTwitch"></p>`;
+  if(nombre=='Netflix NKL') return `<h2>🎬 Netflix NKL</h2><button class="btn" style="background:#e50914;color:#fff" onclick="verSerie('Stranger NKL')">▶️ Stranger NKL</button><button class="btn" style="background:#e50914;color:#fff" onclick="verSerie('La Casa NKL')">▶️ La Casa NKL</button><p id="resNetflix"></p>`;
+  if(nombre=='Disney+ NKL') return `<h2>🏰 Disney+ NKL</h2><button class="btn" style="background:#1a237e;color:#fff" onclick="verDisney('Mickey NKL')">🐭 Mickey NKL</button><button class="btn" style="background:#1a237e;color:#fff" onclick="verDisney('Toy NKL')">🧸 Toy NKL</button><p id="resDisney"></p>`;
+  if(nombre=='NKL IA') return `<h2>🧠 NKL IA</h2><div id="iaChat" style="background:#f5f5f5;padding:10px;border-radius:12px;min-height:120px"><div class="chatMsg bot">Soy NKL IA 🧠</div></div><input id="iaInput" placeholder="Pregúntame..."><button class="btn" style="background:#7c4dff;color:#fff" onclick="preguntarIA('NKL IA')">PREGUNTAR ✨</button>`;
+  if(nombre=='ChatGPT NKL') return `<h2>🤖 ChatGPT NKL</h2><input id="gptInput" placeholder="¿Qué texto quieres?"><button class="btn" style="background:#00a67e;color:#fff" onclick="gptEscribir()">✍️ ESCRIBIR TEXTO</button><p id="resGPT"></p>`;
+  if(nombre=='Gemini NKL') return `<h2>✨ Gemini NKL</h2><button class="btn" style="background:#4285F4;color:#fff" onclick="ideaGemini()">💡 DAME UNA IDEA</button><p id="resGemini"></p>`;
+  if(nombre=='NKL Foto IA') return `<h2>🎨 NKL Foto IA</h2><input id="fotoIATxt" placeholder="Ej: un dragón con tenis"><button class="btn" style="background:#e91e63;color:#fff" onclick="generarFotoIA()">🎨 GENERAR FOTO</button><div id="resFotoIA" style="text-align:center;font-size:60px"></div>`;
+  if(nombre=='NKL Voz IA') return `<h2>🎙️ NKL Voz IA</h2><input id="vozIATxt" placeholder="¿Qué quieres que diga con voz?"><button class="btn" style="background:#ff9800;color:#fff" onclick="vozIAHablar()">🔊 HABLAR CON VOZ</button>`;
+  if(nombre=='NKL Traductor' || nombre=='NKL Traductor Voz') return `<h2>🌍 ${nombre}</h2><input id="txtTraducir" placeholder="Escribe en español..."><button class="btn" style="background:#7c4dff;color:#fff" onclick="traducirTexto()">🌍 TRADUCIR</button><p id="resTraducir"></p>`;
+  if(nombre=='NKL Escritor') return `<h2>✍️ NKL Escritor</h2><button class="btn" style="background:#3f51b5;color:#fff" onclick="escritorIA()">✍️ ESCRIBIR CUENTO</button><p id="resEscritor"></p>`;
+  if(nombre=='NKL Código') return `<h2>💻 NKL Código</h2><button class="btn" onclick="codigoEjemplo()">💻 VER CÓDIGO DE UN JUEGO</button><pre id="resCodigo" style="background:#111;color:#0f0;padding:10px;border-radius:10px;white-space:pre-wrap"></pre>`;
+  if(nombre=='NKL Tutor') return `<h2>📚 NKL Tutor</h2><button class="btn" onclick="tutorMateria('Mate')">➗ Mate</button><button class="btn" onclick="tutorMateria('Español')">📖 Español</button><button class="btn" onclick="tutorMateria('Ciencias')">🔬 Ciencias</button><p id="resTutor"></p>`;
+  if(nombre=='Telegram NKL') return `<h2>✈️ Telegram NKL</h2><button class="btn" style="background:#229ED9;color:#fff" onclick="unirCanal('Memes NKL')">🤣 Unirme a Memes NKL</button><button class="btn" style="background:#229ED9;color:#fff" onclick="unirCanal('NKL WORLD')">🎮 Unirme a NKL WORLD</button><p id="resTelegram"></p>`;
+  if(nombre=='Discord NKL') return `<h2>🎮 Discord NKL</h2><button class="btn" style="background:#5865F2;color:#fff" onclick="entrarServer('NKL Gamers')">🎮 Entrar a NKL Gamers</button><button class="btn" style="background:#5865F2;color:#fff" onclick="entrarServer('NKL Memes')">🤣 Entrar a NKL Memes</button><p id="resDiscord"></p>`;
+  if(nombre=='Messenger NKL') return `<h2>💬 Messenger NKL</h2><input id="messTxt" placeholder="Mensaje..."><button class="btn" style="background:#0084ff;color:#fff" onclick="enviarMessenger()">💬 ENVIAR</button><p id="resMessenger"></p>`;
+  if(nombre=='Signal NKL') return `<h2>🔒 Signal NKL</h2><input id="sigTxt" placeholder="Mensaje secreto..."><button class="btn" style="background:#3a76f0;color:#fff" onclick="enviarSignal()">🔒 ENVIAR SECRETO</button><p id="resSignal"></p>`;
+  if(nombre=='NKL Matemáticas') return `<h2>➗ NKL Matemáticas</h2><p>Puntos: <b id="ptsMate">0</b></p><div id="preguntaMate" style="background:#e3f2fd;padding:20px;border-radius:15px;text-align:center;font-size:28px;font-weight:900"></div><input id="respMate" type="number" placeholder="Tu respuesta..."><button class="btn" style="background:#3f51b5;color:#fff" onclick="revisarMate()">✅ REVISAR</button><p id="resMate"></p><button class="btn" onclick="nuevaPreguntaMate()">🔄 OTRA PREGUNTA</button>`;
+  if(nombre=='NKL Inglés') return `<h2>🇺🇸 NKL Inglés</h2><p>Traduce: <b>APPLE</b> = ?</p><button class="btn" onclick="quizIngles('Manzana')">🍎 Manzana</button><button class="btn" onclick="quizIngles('Pera')">🍐 Pera</button><button class="btn" onclick="quizIngles('Plátano')">🍌 Plátano</button><p id="resIngles"></p>`;
+  if(nombre=='NKL Piano') return `<h2>🎹 NKL Piano</h2><div style="display:flex;gap:2px"><div class="tecla" onclick="tocarNota(261)">DO</div><div class="tecla" onclick="tocarNota(293)">RE</div><div class="tecla" onclick="tocarNota(329)">MI</div><div class="tecla" onclick="tocarNota(349)">FA</div><div class="tecla" onclick="tocarNota(392)">SOL</div><div class="tecla" onclick="tocarNota(440)">LA</div><div class="tecla" onclick="tocarNota(493)">SI</div></div><button class="btn" style="background:#e91e63;color:#fff" onclick="tocarCancion()">🎶 TOCAR CANCIÓN</button>`;
+  if(nombre=='NKL Guitarra') return `<h2>🎸 NKL Guitarra</h2><button class="btn" style="background:#795548;color:#fff" onclick="tocarNota(196)">🎸 Cuerda 1</button><button class="btn" style="background:#795548;color:#fff" onclick="tocarNota(247)">🎸 Cuerda 2</button><button class="btn" style="background:#795548;color:#fff" onclick="tocarNota(330)">🎸 Cuerda 3</button><button class="btn" style="background:#795548;color:#fff" onclick="tocarNota(440)">🎸 Cuerda 4</button>`;
+  if(nombre=='NKL Dibujo') return `<h2>🖌️ NKL Dibujo</h2><canvas id="canvasDibujo" width="320" height="220" style="border:2px solid #000;border-radius:12px;background:#fff;touch-action:none"></canvas><p>👆 Dibuja con tu dedo</p><button class="btn" style="background:#ff1744;color:#fff" onclick="limpiarDibujo()">🗑️ BORRAR</button>`;
+  if(nombre=='NKL Juegos') return `<h2>🎮 NKL Juegos</h2><p style="text-align:center">Puntos: <b id="ptsJuego" style="font-size:32px">${puntosJuego}</b></p><button class="btn" style="background:#ff9800;color:#fff;font-size:30px;padding:25px" onclick="sumarPunto()">👆 ¡DALE CLICK!</button><button class="btn" onclick="reiniciarJuego()">🔄 REINICIAR</button>`;
+  if(nombre=='NKL Memes') return `<h2>🤣 NKL Memes</h2><div id="memeBox" style="background:#fff3e0;padding:20px;border-radius:15px;text-align:center;font-size:22px">😂 Cuando abres NKL PHONE y todo funciona</div><button class="btn" style="background:#ff4081;color:#fff" onclick="nuevoMeme()">😂 OTRO MEME</button>`;
+  if(nombre=='NKL Horóscopo') return `<h2>🔮 NKL Horóscopo</h2><input id="signoInput" placeholder="Tu signo..."><button class="btn" style="background:#7c4dff;color:#fff" onclick="verHoroscopo()">🔮 VER MI HORÓSCOPO</button><p id="resHoroscopo"></p>`;
+  if(nombre=='NKL Amor') return `<h2>💘 NKL Amor</h2><input id="nombre1" placeholder="Tu nombre..."><input id="nombre2" placeholder="Nombre de tu crush..."><button class="btn" style="background:#ff4081;color:#fff" onclick="calcularAmor()">💘 CALCULAR AMOR</button><p id="resAmor" style="font-size:22px;text-align:center"></p>`;
+  if(nombre=='NKL Mascotas') return `<h2>🐶 NKL Mascotas</h2><p style="text-align:center;font-size:60px" id="mascotaEmoji">🐶</p><button class="btn" style="background:#4caf50;color:#fff" onclick="alimentarMascota()">🍖 DAR COMIDA</button><button class="btn" style="background:#ff9800;color:#fff" onclick="jugarMascota()">🎾 JUGAR</button><p id="resMascota"></p>`;
+  if(nombre=='NKL Cocina' || nombre=='NKL Comida') return `<h2>🍳 ${nombre}</h2><button class="btn" onclick="recetaRandom()">🍕 VER RECETA AL AZAR</button><div id="resReceta" style="background:#fff3e0;padding:12px;border-radius:12px">Pícale para ver receta.</div>`;
+  if(nombre=='NKL Clima') return `<h2>🌦️ NKL Clima</h2><p style="font-size:40px;text-align:center">☀️ 22°<br><span style="font-size:16px">Naucalpan • Soleado</span></p><button class="btn" style="background:#03a9f4;color:#fff" onclick="cambiarClima()">🔄 CAMBIAR CLIMA</button><p id="resClima"></p>`;
+  if(nombre=='NKL Salud') return `<h2>❤️ NKL Salud</h2><input id="pasosInput" type="number" placeholder="¿Cuántos pasos diste hoy?"><button class="btn" style="background:#f44336;color:#fff" onclick="calcularSalud()">❤️ CALCULAR SALUD</button><p id="resSalud"></p>`;
+  if(nombre=='NKL Banco' || nombre=='NKL Pagar' || nombre=='NKL Monedas') return `<h2>🏦 ${nombre}</h2><p>Tu saldo: <b>$1,250 MXN</b></p><button class="btn" style="background:#00c853;color:#fff" onclick="sumarBanco()">➕ AGREGAR DINERO</button><button class="btn" style="background:#ff1744;color:#fff" onclick="restarBanco()">➖ GASTAR</button><p id="resBanco"></p><button class="btn" onclick="convertirMoneda()">💱 CONVERTIR A USD</button><p id="convMoneda"></p>`;
+  if(nombre=='NKL Contador') return `<h2>🔢 NKL Contador</h2><p style="text-align:center;font-size:48px" id="contadorNum">0</p><button class="btn" style="background:#00c853;color:#fff" onclick="contadorMas()">➕ SUMAR</button><button class="btn" style="background:#ff1744;color:#fff" onclick="contadorMenos()">➖ RESTAR</button>`;
+  if(nombre=='NKL QR') return `<h2>🔳 NKL QR</h2><input id="qrTexto" placeholder="Escribe algo..."><button class="btn" style="background:#111;color:#fff" onclick="generarQR()">🔳 GENERAR QR</button><div id="resQR" style="text-align:center"></div>`;
+  if(nombre=='NKL Noticias') return `<h2>📰 NKL Noticias</h2><div style="background:#f5f5f5;padding:12px;border-radius:12px"><b>🔥 NKL PHONE es el más chido</b></div><br><button class="btn" onclick="masNoticias()">📰 MÁS NOTICIAS</button><p id="resNoticias"></p>`;
+  if(nombre=='NKL Música Pro' || nombre=='Spotify NKL' || nombre=='NKL Radio' || nombre=='NKL Podcast' || nombre=='NKL Radio FM' || nombre=='NKL Music') return `<h2>🎵 ${nombre}</h2><button class="btn" style="background:#e91e63;color:#fff" onclick="tocarNota(440)">🎵 Canción 1 - Alegre</button><button class="btn" style="background:#7c4dff;color:#fff" onclick="tocarNota(329)">🎵 Canción 2 - Tranquila</button><button class="btn" style="background:#00bcd4;color:#fff" onclick="tocarCancion()">🎵 Canción 3 - Completa</button>`;
+  if(nombre=='NKL Aprende' || nombre=='NKL Escuela' || nombre=='NKL Biblioteca' || nombre=='NKL Tutor') return `<h2>📚 ${nombre}</h2><p><b>¿Cuánto es 5 + 5?</b></p><button class="btn" onclick="quizGeneral(10)">10 ✅</button><button class="btn" onclick="quizGeneral(11)">11 ❌</button><button class="btn" onclick="quizGeneral(9)">9 ❌</button><p id="resQuizGeneral"></p>`;
+  if(nombre=='NKL Viajes' || nombre=='NKL Hotel' || nombre=='NKL Taxi' || nombre=='NKL Maps') return `<h2>✈️ ${nombre}</h2><input id="viajeTxt" placeholder="¿A dónde quieres ir?"><button class="btn" style="background:#00bcd4;color:#fff" onclick="buscarViaje()">🔍 BUSCAR VIAJE</button><p id="resViaje"></p><p>🚕 Taxi: $50 • ✈️ Vuelo: $800 • 🏨 Hotel: $600</p>`;
+  if(nombre=='NKL Tienda Ropa') return `<h2>🛍️ NKL Tienda Ropa</h2><p>👕 Playera NKL - $199</p><button class="btn" style="background:#25D366;color:#fff" onclick="comprarTienda('Playera')">🛒 COMPRAR PLAYERA</button><p>🧢 Gorra NKL - $149</p><button class="btn" style="background:#25D366;color:#fff" onclick="comprarTienda('Gorra')">🛒 COMPRAR GORRA</button><p id="resTienda"></p>`;
+  if(nombre=='NKL Calendario') return `<h2>📅 NKL Calendario</h2><p>Hoy: <b>${new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'})}</b></p><input id="eventoInput" placeholder="Escribe un evento..."><button class="btn" style="background:#3f51b5;color:#fff" onclick="guardarEvento()">📅 GUARDAR EVENTO</button><p id="resEvento"></p>`;
+  if(nombre=='NKL Futbol') return `<h2>⚽ NKL Futbol</h2><p>Marcador: <b>México <span id="golMex">0</span> - <span id="golOtro">0</span> Otro</b></p><button class="btn" style="background:#00c853;color:#fff" onclick="golMex()">⚽ ¡GOL DE MÉXICO!</button><button class="btn" style="background:#ff1744;color:#fff" onclick="golOtro()">⚽ Gol del otro equipo</button>`;
+  if(nombre=='NKL Emojis') return `<h2>😂 NKL Emojis</h2><div id="emojiBox" style="font-size:60px;text-align:center">😂</div><button class="btn" style="background:#ffcc00" onclick="emojiRandom()">😂 EMOJI AL AZAR</button>`;
+  if(nombre=='NKL Linterna') return `<h2>🔦 NKL Linterna</h2><div id="linternaBox" style="background:#111;color:#fff;padding:30px;border-radius:15px;text-align:center">🔦 APAGADA</div><button class="btn" style="background:#ffcc00" onclick="toggleLinterna()">🔦 ENCENDER / APAGAR</button>`;
+  if(nombre=='NKL Batería') return `<h2>🔋 NKL Batería</h2><p style="font-size:40px;text-align:center">🔋 87%</p><button class="btn" style="background:#00c853;color:#fff" onclick="cargarBateria()">🔌 CARGAR BATERÍA</button><p id="resBateria"></p>`;
+  if(nombre=='NKL Seguridad' || nombre=='NKL VPN' || nombre=='NKL Antivirus' || nombre=='NKL Limpiador') return `<h2>🛡️ ${nombre}</h2><button class="btn" style="background:#00c853;color:#fff" onclick="escanearSeguridad('${nombre}')">🛡️ ESCANEAR AHORA</button><p id="resSeguridad"></p>`;
+  if(nombre=='NKL Temas' || nombre=='NKL Fondos') return `<h2>🎨 ${nombre}</h2><button class="btn" style="background:#000;color:#fff" onclick="cambiarTema('#111')">⬛ Tema Negro</button><button class="btn" style="background:#7c4dff;color:#fff" onclick="cambiarTema('linear-gradient(180deg,#1a237e,#7c4dff,#00bcd4)')">💜 Tema Morado</button><button class="btn" style="background:#00bcd4;color:#fff" onclick="cambiarTema('linear-gradient(180deg,#00695c,#00bcd4)')">💚 Tema Verde</button>`;
+  if(nombre=='NKL Grabadora' || nombre=='NKL Notas Voz') return `<h2>🎤 ${nombre}</h2><button class="btn" style="background:#ff1744;color:#fff" onclick="grabarVoz()">🎤 GRABAR VOZ (Permiso real)</button><p id="resGrabadora"></p>`;
+  if(nombre=='NKL Brújula' || nombre=='NKL Reloj Mundial') return `<h2>🧭 ${nombre}</h2><p style="font-size:40px;text-align:center">🧭 Norte</p><button class="btn" onclick="girarBrujula()">🧭 GIRAR BRÚJULA</button><p id="resBrujula"></p>`;
+  if(nombre=='NKL Casa' || nombre=='NKL Trabajo') return `<h2>🏠 ${nombre}</h2><button class="btn" onclick="tareaCasa('Limpiar')">🧹 Limpiar</button><button class="btn" onclick="tareaCasa('Cocinar')">🍳 Cocinar</button><button class="btn" onclick="tareaCasa('Tarea')">📚 Hacer tarea</button><p id="resCasa"></p>`;
+  if(nombre=='NKL Chat Secreto' || nombre=='NKL Comunidad' || nombre=='NKL Foro' || nombre=='NKL Chat Grupal' || nombre=='NKL Chat IA Voz' || nombre=='NKL Asistente' || nombre=='NKL Detector IA' || nombre=='NKL Creador Apps' || nombre=='NKL Video IA') return `<h2>🤖 ${nombre}</h2><input id="chatEspecialTxt" placeholder="Escríbele a ${nombre}..."><button class="btn" style="background:#7c4dff;color:#fff" onclick="chatEspecial('${nombre}')">💬 ENVIAR A ${nombre}</button><p id="resChatEspecial"></p>`;
+  if(nombre=='NKL Diccionario') return `<h2>📖 NKL Diccionario</h2><input id="dicTxt" placeholder="Palabra..."><button class="btn" onclick="buscarDiccionario()">📖 BUSCAR PALABRA</button><p id="resDic"></p>`;
+  if(nombre=='NKL PDF' || nombre=='Drive NKL' || nombre=='Dropbox NKL' || nombre=='NKL Nube' || nombre=='NKL Descargas' || nombre=='NKL Comprimir' || nombre=='NKL Scanner' || nombre=='NKL Fotos Pro') return `<h2>📁 ${nombre}</h2><p>Archivos en ${nombre}:</p><button class="btn" onclick="abrirApp('Archivos')">📁 VER MIS ARCHIVOS</button><button class="btn" style="background:#ff9800;color:#fff" onclick="subirArchivoNube('${nombre}')">☁️ SUBIR ARCHIVO A ${nombre}</button><p id="resNube"></p>`;
+  if(nombre=='Mensajes' || nombre=='Contactos' || nombre=='Teléfono' || nombre=='Gmail' || nombre=='NKL Correo' || nombre=='Zoom NKL' || nombre=='Meet NKL' || nombre=='Skype NKL' || nombre=='NKL VideoLlamada') return `<h2>📞 ${nombre}</h2><p>¿A quién quieres llamar?</p><button class="btn" style="background:#25D366;color:#fff" onclick="llamarContacto('NKL IA 🤖')">📞 LLAMAR A NKL IA</button><button class="btn" style="background:#25D366;color:#fff" onclick="llamarContacto('Mamá ❤️')">📞 LLAMAR A MAMÁ</button><p>Solo llamada de voz, sin videollamada.</p>`;
+  if(nombre=='Copilot NKL') return `<h2>💡 Copilot NKL</h2><button class="btn" style="background:#111;color:#fff" onclick="ideaCopilot()">💡 DAME UN CONSEJO</button><p id="resCopilot"></p>`;
+  return `<div style="text-align:center"><div class="icon" style="width:90px;height:90px;font-size:50px;margin:0 auto;background:${colorPor(cat)}">${(TODAS.find(x=>x[0]==nombre)||['','📱'])[1]}</div><h2>${nombre}</h2><p>${cat} • Función propia de ${nombre}</p></div><button class="btn" style="background:#25D366;color:#fff" onclick="accionPropia('${nombre}')">▶️ USAR ${nombre}</button><p id="resPropia"></p><button class="btn" style="background:#7c4dff;color:#fff" onclick="datoCurioso('${nombre}')">💡 DATO DE ${nombre}</button><p id="resDato"></p>`;
+}
+function abrirApp(nombre){
+  document.getElementById('win').style.display='flex';
+  document.getElementById('winTitle').innerText=nombre;
+  let b=document.getElementById('winBody');
+  if(nombre=='NKL Store'){
+    b.innerHTML=`<h2>🏪 NKL Store - 120 APPS</h2><p>120 aplicaciones • Todas gratis</p><input placeholder="🔍 Buscar app..." oninput="buscarStore(this.value)"><div id="listaStore"></div>`;
+    pintarStore('');
+  } else if(nombre=='NKL-tsApp'){
+    b.innerHTML=`<h2>💬 NKL-tsApp</h2><p>Tus contactos • Toca uno para chatear o llamar 📞</p>${contactos.map((c,i)=>`<div class="contacto" onclick="abrirChatContacto(${i})"><div class="avatar" style="background:${c.color}">${c.emoji}</div><div style="flex:1"><b>${c.nombre}</b><br><small>● ${c.estado}</small><br><small>${c.ultimo}</small></div><button class="btn" style="width:auto;background:#25D366;color:#fff;padding:6px 10px;margin:0;font-size:12px" onclick="event.stopPropagation();llamarContacto('${c.nombre}')">📞 Llamar</button></div>`).join('')}`;
+  } else if(nombre=='Ajustes'){
+    b.innerHTML=`<h2>⚙️ Ajustes</h2><p><b>Modelo:</b> NKL PHONE PRO<br><b>Zona:</b> ${pais}<br><b>Apps:</b> ${TODAS.length} / 120<br><b>Instaladas:</b> ${instaladas.length}</p><h3>🔐 Permisos REALES</h3><p>🎤 Voz: ${permisos.voz?'✅':'❌'} <button class="btn" onclick="pedirPermiso(0)">Pedir permiso real</button></p><p>🖼️ Galería: ${permisos.galeria?'✅':'❌'} <button class="btn" onclick="pedirPermiso(1)">Pedir permiso real</button></p><p>🕐 Hora: ${permisos.hora?'✅':'❌'} <button class="btn" onclick="pedirPermiso(2)">Pedir permiso real</button></p><button class="btn" style="background:#ff1744;color:#fff" onclick="localStorage.clear();location.reload()">🗑️ RESTABLECER</button>`;
+  } else if(nombre=='Cámara'){
+    b.innerHTML=`<h2>📷 Cámara</h2><video id="camVideo" autoplay playsinline style="width:100%;border-radius:15px;background:#000;height:250px"></video><button class="btn" style="background:#111;color:#fff" onclick="encenderCam()">📷 ENCENDER CÁMARA</button><button class="btn" style="background:#ffcc00" onclick="tomarFoto()">📸 TOMAR FOTO</button><div id="fotoTomada"></div>`;
+  } else if(nombre=='Chrome'){
+    b.innerHTML=`<h2>🌐 Chrome</h2><input id="urlChrome" placeholder="Buscar..."><button class="btn" style="background:#4285F4;color:#fff" onclick="buscarChrome()">🔍 BUSCAR</button><div id="resChrome" style="background:#f5f5f5;padding:12px;border-radius:12px">Escribe algo.</div>`;
+  } else if(nombre=='Google'){
+    b.innerHTML=`<h2>🔍 Google</h2><input id="qGoogle" placeholder="Buscar..."><button class="btn" style="background:#4285F4;color:#fff" onclick="buscarGoogle()">BUSCAR</button><div id="resGoogle"></div>`;
+  } else if(nombre=='Galería'){
+    b.innerHTML=`<h2>🖼️ Galería</h2><button class="btn" style="background:#9c27b0;color:#fff" onclick="pedirPermisoGaleriaReal()">📂 ABRIR GALERÍA REAL</button><div>${galeria.map(u=>`<img class="galImg" src="${u}">`).join('')||'<p>Sin fotos.</p>'}</div>`;
+  } else if(nombre=='Archivos'){
+    b.innerHTML=`<h2>📁 Archivos</h2><input id="nuevoArchivo" placeholder="Nombre..."><button class="btn" style="background:#ff9800;color:#fff" onclick="crearArchivo()">+ CREAR</button>${archivos.map((f,i)=>`<div class="fileItem">${f} <button onclick="borrarArchivo(${i})">🗑️</button></div>`).join('')}`;
+  } else if(nombre=='Calculadora'){
+    b.innerHTML=`<h2>🧮 Calculadora</h2><input id="calcPantalla" readonly><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">${['7','8','9','+','4','5','6','-','1','2','3','*','0','.','C','='].map(c=>`<button class="btn" style="background:#eee" onclick="calc('${c}')">${c}</button>`).join('')}</div>`;
+  } else if(nombre=='Notas'){
+    b.innerHTML=`<h2>📝 Notas</h2><textarea id="notaTxt" placeholder="Escribe..."></textarea><button class="btn" style="background:#ffcc00" onclick="guardarNota()">💾 GUARDAR</button>${notas.map(n=>`<div class="fileItem">${n}</div>`).join('')}`;
+  } else if(nombre=='Reloj'){
+    b.innerHTML=`<h2>⏰ Reloj</h2><div style="text-align:center;font-size:48px;font-weight:900" id="relojGrande">--:--</div><p>País: ${pais}</p>`;
+  } else {
+    let a=TODAS.find(x=>x[0]==nombre)||[nombre,'📱','App'];
+    b.innerHTML=contenidoAppReal(nombre, a[2]);
+    if(nombre=='NKL Matemáticas') setTimeout(nuevaPreguntaMate,100);
+    if(nombre=='NKL Dibujo') setTimeout(iniciarDibujo,200);
+  }
+}
+function crearClip(){ let t=document.getElementById('clipTxt'); let txt=t?t.value||'Mi clip NKL':'Mi clip NKL'; let e=document.getElementById('clipEmoji'); document.getElementById('resClip').innerHTML=(e?e.value:'✂️')+'<br>'+txt+'<br>✅ Clip creado • 1.2K vistas'; }
+function likeClip(){ likesClipVal++; let el=document.getElementById('likesClip'); if(el) el.innerText=likesClipVal; }
+function likeReel(btn){ btn.innerText='❤️ TE GUSTÓ'; }
+function siguienteReel(){ let el=document.getElementById('resReel'); if(el) el.innerText='🎞️ Siguiente reel: Perro que baila cumbia 🐶'; }
+function verShort(){ let el=document.getElementById('resShort'); if(el) el.innerText='⚡ Nuevo short: Gato que juega fútbol ⚽'; }
+function verCanal(c){ let el=document.getElementById('resTV'); if(el) el.innerText='📺 Estás viendo '+c+' en vivo'; }
+function verPeli(p){ let el=document.getElementById('resPeli'); if(el) el.innerText='🍿 Reproduciendo: '+p+'... ¡Disfrútala!'; }
+function likeTikTok(){ let el=document.getElementById('resTikTok'); if(el) el.innerText='❤️ Te gustó el TikTok, comentaste y lo compartiste'; }
+function likeInsta(){ let el=document.getElementById('resInsta'); if(el) el.innerText='❤️ Le diste like a la foto'; }
+function comentarInsta(){ let el=document.getElementById('resInsta'); if(el) el.innerText='💬 Tu comentario se publicó'; }
+function chatTwitch(){ let el=document.getElementById('resTwitch'); if(el) el.innerText='💬 Tu mensaje salió en el chat en vivo'; }
+function verSerie(s){ let el=document.getElementById('resNetflix'); if(el) el.innerText='▶️ Reproduciendo '+s; }
+function verDisney(p){ let el=document.getElementById('resDisney'); if(el) el.innerText='🏰 Viendo '+p; }
+function gptEscribir(){ let t=document.getElementById('gptInput'); let txt=t?t.value||'carta':'carta'; let el=document.getElementById('resGPT'); if(el) el.innerText='✍️ Tu texto sobre "'+txt+'": Querido amigo, te escribo porque... (generado por ChatGPT NKL)'; }
+function ideaGemini(){ let ideas=['💡 Haz un canal de NKL','💡 Inventa un juego de NKL','💡 Haz un video de tu día']; let el=document.getElementById('resGemini'); if(el) el.innerText=ideas[Math.floor(Math.random()*ideas.length)]; }
+function generarFotoIA(){ let t=document.getElementById('fotoIATxt'); let txt=t?t.value||'dragón':'dragón'; let e=['🐉','🦄','👽','🤖','🦁'][Math.floor(Math.random()*5)]; let el=document.getElementById('resFotoIA'); if(el) el.innerText=e+'\nFoto de: '+txt; }
+function vozIAHablar(){ let t=document.getElementById('vozIATxt'); let txt=t?t.value||'Hola soy NKL Voz IA':'Hola soy NKL Voz IA'; try{ let u=new SpeechSynthesisUtterance(txt); u.lang='es-MX'; speechSynthesis.speak(u); }catch(e){} }
+function escritorIA(){ let el=document.getElementById('resEscritor'); if(el) el.innerText='📖 Había una vez un teléfono NKL que podía hacer de todo...'; }
+function codigoEjemplo(){ let el=document.getElementById('resCodigo'); if(el) el.innerText='// Juego NKL\nlet puntos=0;\nfunction click(){\n puntos++;\n}'; }
+function tutorMateria(m){ let el=document.getElementById('resTutor'); if(el) el.innerText='📚 Tutor de '+m+': Te explico paso a paso'; }
+function unirCanal(c){ let el=document.getElementById('resTelegram'); if(el) el.innerText='✈️ Te uniste a '+c; }
+function entrarServer(s){ let el=document.getElementById('resDiscord'); if(el) el.innerText='🎮 Entraste a '+s; }
+function enviarMessenger(){ let el=document.getElementById('resMessenger'); if(el) el.innerText='💬 Mensaje enviado en Messenger'; }
+function enviarSignal(){ let el=document.getElementById('resSignal'); if(el) el.innerText='🔒 Mensaje secreto enviado y se autodestruirá'; }
+function nuevaPreguntaMate(){ let a=Math.floor(Math.random()*10)+1; let b2=Math.floor(Math.random()*10)+1; let op=['+','-','x'][Math.floor(Math.random()*3)]; respuestaMate = op=='+'?a+b2: op=='-'?a-b2:a*b2; let el=document.getElementById('preguntaMate'); if(el) el.innerText=a+' '+op+' '+b2+' = ?'; }
+function revisarMate(){ let inp=document.getElementById('respMate'); let v=parseInt(inp?inp.value:''); let el=document.getElementById('resMate'); if(v===respuestaMate){ if(el) el.innerText='✅ ¡BIEN! +10 puntos'; let p=document.getElementById('ptsMate'); if(p) p.innerText=parseInt(p.innerText)+10; setTimeout(nuevaPreguntaMate,800); } else { if(el) el.innerText='❌ No, es '+respuestaMate; } }
+function quizIngles(resp){ let el=document.getElementById('resIngles'); if(el) el.innerText = resp=='Manzana' ? '✅ ¡Correcto! APPLE = Manzana 🍎' : '❌ Esa no es. APPLE = Manzana'; }
+function traducirTexto(){ let inp=document.getElementById('txtTraducir'); let t=inp?inp.value.toLowerCase():''; let d={hola:'Hello',gracias:'Thank you',amigo:'Friend',perro:'Dog',gato:'Cat',casa:'House'}; let el=document.getElementById('resTraducir'); if(el) el.innerText='🌍 Traducción: '+(d[t]||'Hello - '+t); }
+function tocarNota(freq){ try{ let ctx=new (window.AudioContext||window.webkitAudioContext)(); let o=ctx.createOscillator(); let g=ctx.createGain(); o.frequency.value=freq; o.connect(g); g.connect(ctx.destination); o.start(); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime+0.6); }catch(e){} }
+function tocarCancion(){ [261,293,329,349,392,440,493,523].forEach((f,i)=>setTimeout(()=>tocarNota(f), i*300)); }
+function sumarPunto(){ puntosJuego++; let el=document.getElementById('ptsJuego'); if(el) el.innerText=puntosJuego; if(puntosJuego==20) alert('🏆 ¡GANASTE! 20 puntos'); }
+function reiniciarJuego(){ puntosJuego=0; let el=document.getElementById('ptsJuego'); if(el) el.innerText='0'; }
+function nuevoMeme(){ let memes=['😂 Cuando tu mamá te dice "ve a la tienda" y estás jugando','🤣 Yo en clase: 😴 / En recreo: 🏃‍♂️','😅 "5 minutos más" y pasan 2 horas']; let el=document.getElementById('memeBox'); if(el) el.innerText=memes[Math.floor(Math.random()*memes.length)]; }
+function verHoroscopo(){ let inp=document.getElementById('signoInput'); let s=inp&&inp.value?inp.value:'Aries'; let el=document.getElementById('resHoroscopo'); if(el) el.innerText='🔮 '+s+': Hoy tendrás mucha suerte ✨'; }
+function calcularAmor(){ let n1=document.getElementById('nombre1'); let n2=document.getElementById('nombre2'); let a=n1&&n1.value?n1.value:'Tú'; let b=n2&&n2.value?n2.value:'Crush'; let p=Math.floor(Math.random()*40)+60; let el=document.getElementById('resAmor'); if(el) el.innerText='💘 '+a+' + '+b+' = '+p+'% 🥰'; }
+function alimentarMascota(){ let el=document.getElementById('resMascota'); if(el) el.innerText='🐶 ¡Gracias! Ya comió 😊'; let em=document.getElementById('mascotaEmoji'); if(em) em.innerText='🐶❤️'; }
+function jugarMascota(){ let el=document.getElementById('resMascota'); if(el) el.innerText='🎾 ¡Qué divertido!'; let em=document.getElementById('mascotaEmoji'); if(em) em.innerText='🐕‍🦺'; }
+function recetaRandom(){ let r=['🍕 Pizza: pan + queso + salsa','🌮 Tacos: tortilla + carne + salsa','🍔 Hamburguesa: pan + carne + queso']; let el=document.getElementById('resReceta'); if(el) el.innerText=r[Math.floor(Math.random()*r.length)]; }
+function cambiarClima(){ let c=['☀️ Soleado 25°','🌧️ Lluvia 18°','⛅ Nublado 20°']; let el=document.getElementById('resClima'); if(el) el.innerText=c[Math.floor(Math.random()*c.length)]; }
+function calcularSalud(){ let inp=document.getElementById('pasosInput'); let p=parseInt(inp?inp.value:'0')||0; let el=document.getElementById('resSalud'); if(el) el.innerText = p>5000 ? '✅ ¡Muy bien! '+p+' pasos 💪' : '🚶 '+p+' pasos, camina un poco más'; }
+function sumarBanco(){ let el=document.getElementById('resBanco'); if(el) el.innerText='✅ Dinero agregado'; }
+function restarBanco(){ let el=document.getElementById('resBanco'); if(el) el.innerText='💸 Gastaste dinero'; }
+function convertirMoneda(){ let el=document.getElementById('convMoneda'); if(el) el.innerText='💱 100 MXN = '+(Math.random()*3+4).toFixed(2)+' USD'; }
+function contadorMas(){ contadorVal++; let el=document.getElementById('contadorNum'); if(el) el.innerText=contadorVal; }
+function contadorMenos(){ contadorVal--; let el=document.getElementById('contadorNum'); if(el) el.innerText=contadorVal; }
+function generarQR(){ let inp=document.getElementById('qrTexto'); let t=inp&&inp.value?inp.value:'NKL'; let el=document.getElementById('resQR'); if(el) el.innerText='🔳 QR de "'+t+'" ✅ Creado'; }
+function masNoticias(){ let el=document.getElementById('resNoticias'); if(el) el.innerText='📰 Última hora: NKL WORLD llega a 1M de jugadores 🎮'; }
+function comprarTienda(prod){ let el=document.getElementById('resTienda'); if(el) el.innerText='✅ Compraste '+prod+' 🎉 Te llega mañana'; }
+function guardarEvento(){ let inp=document.getElementById('eventoInput'); let el=document.getElementById('resEvento'); if(el) el.innerText='✅ Evento guardado: '+(inp?inp.value:''); }
+function buscarViaje(){ let el=document.getElementById('resViaje'); if(el) el.innerText='✈️ Encontramos 3 viajes baratos desde $500'; }
+function quizGeneral(resp){ let el=document.getElementById('resQuizGeneral'); if(el) el.innerText = resp==10 ? '✅ ¡Correcto! Eres pro' : '❌ Esa no es, es 10'; }
+function golMex(){ let el=document.getElementById('golMex'); if(el) el.innerText=parseInt(el.innerText)+1; }
+function golOtro(){ let el=document.getElementById('golOtro'); if(el) el.innerText=parseInt(el.innerText)+1; }
+function emojiRandom(){ let e=['😂','😎','🤣','🥰','😜','🤪','😇','🤩']; let el=document.getElementById('emojiBox'); if(el) el.innerText=e[Math.floor(Math.random()*e.length)]; }
+let linternaOn=false; function toggleLinterna(){ linternaOn=!linternaOn; let el=document.getElementById('linternaBox'); if(el){ el.innerText=linternaOn?'💡 ENCENDIDA - ¡Brilla!':'🔦 APAGADA'; el.style.background=linternaOn?'#ffcc00':'#111'; } }
+function cargarBateria(){ let el=document.getElementById('resBateria'); if(el) el.innerText='🔋 Cargando... 100% ¡Lista!'; }
+function escanearSeguridad(nombre){ let el=document.getElementById('resSeguridad'); if(el) el.innerText='✅ '+nombre+' escaneó y no encontró virus. Todo seguro.'; }
+function cambiarTema(color){ let s=document.getElementById('screen'); if(s) s.style.background=color; }
+function grabarVoz(){ let el=document.getElementById('resGrabadora'); if(el) el.innerText='🎤 Grabando... 3,2,1 ¡Habla!'; if(!permisos.voz) pedirPermiso(0); }
+function girarBrujula(){ let d=['🧭 Norte','🧭 Sur','🧭 Este','🧭 Oeste']; let el=document.getElementById('resBrujula'); if(el) el.innerText=d[Math.floor(Math.random()*d.length)]; }
+function tareaCasa(t){ let el=document.getElementById('resCasa'); if(el) el.innerText='✅ Tarea hecha: '+t; }
+function chatEspecial(nombre){ let inp=document.getElementById('chatEspecialTxt'); let el=document.getElementById('resChatEspecial'); if(el) el.innerText='🤖 '+nombre+' dice: Entendí "'+(inp?inp.value:'')+'". ¡Qué chido!'; }
+function buscarDiccionario(){ let inp=document.getElementById('dicTxt'); let w=inp?inp.value.toLowerCase():''; let d={hola:'Saludo',casa:'Lugar donde vives',perro:'Animal fiel'}; let el=document.getElementById('resDic'); if(el) el.innerText='📖 '+w+': '+(d[w]||'Palabra chida de NKL'); }
+function subirArchivoNube(nombre){ let el=document.getElementById('resNube'); if(el) el.innerText='☁️ Archivo subido a '+nombre+' ✅'; }
+function ideaCopilot(){ let el=document.getElementById('resCopilot'); if(el) el.innerText='💡 Consejo: Haz tu tarea primero y luego juega NKL WORLD 🎮'; }
+function accionPropia(nombre){ let el=document.getElementById('resPropia'); if(el) el.innerText='✅ Usaste '+nombre+' y funcionó. ¡Bien!'; }
+function datoCurioso(nombre){ let el=document.getElementById('resDato'); if(el) el.innerText='💡 Dato de '+nombre+': Es una de las 120 apps de NKL PHONE y tiene su propia función.'; }
+function iniciarDibujo(){ let c=document.getElementById('canvasDibujo'); if(!c) return; let ctx=c.getContext('2d'); let dib=false; function pos(e){ let r=c.getBoundingClientRect(); let t=e.touches?e.touches[0]:e; return {x:t.clientX-r.left, y:t.clientY-r.top}; } c.addEventListener('mousedown',e=>{dib=true; let p=pos(e); ctx.beginPath(); ctx.moveTo(p.x,p.y)}); c.addEventListener('mousemove',e=>{ if(!dib) return; let p=pos(e); ctx.lineTo(p.x,p.y); ctx.stroke(); }); c.addEventListener('mouseup',()=>dib=false); c.addEventListener('touchstart',e=>{dib=true; let p=pos(e); ctx.beginPath(); ctx.moveTo(p.x,p.y)}); c.addEventListener('touchmove',e=>{ if(!dib) return; e.preventDefault(); let p=pos(e); ctx.lineTo(p.x,p.y); ctx.stroke(); }); c.addEventListener('touchend',()=>dib=false); }
+function limpiarDibujo(){ let c=document.getElementById('canvasDibujo'); if(c) c.getContext('2d').clearRect(0,0,c.width,c.height); }
+function abrirChatContacto(i){
+  contactoActual=contactos[i];
+  let b=document.getElementById('winBody');
+  document.getElementById('winTitle').innerText='💬 '+contactoActual.nombre;
+  let msgs=chatsPorContacto[contactoActual.nombre];
+  b.innerHTML=`<div style="display:flex;align-items:center;gap:10px;background:#075E54;color:#fff;padding:10px;border-radius:12px"><div class="avatar" style="background:${contactoActual.color}">${contactoActual.emoji}</div><div style="flex:1"><b>${contactoActual.nombre}</b><br><small>● ${contactoActual.estado}</small></div><button class="btn" style="width:auto;background:#25D366;color:#fff;margin:0" onclick="llamarContacto('${contactoActual.nombre}')">📞 LLAMAR</button><button class="btn" style="width:auto;background:#fff;color:#000;margin:0" onclick="abrirApp('NKL-tsApp')">← Contactos</button></div>
+  <div style="background:#ece5dd;padding:10px;border-radius:15px;min-height:180px;margin-top:10px">${msgs.map(m=>`<div class="chatMsg ${m.de=='bot'?'bot':''}">${m.txt}</div>`).join('')}</div>
+  <input id="msgContacto" placeholder="Mensaje para ${contactoActual.nombre}..."><button class="btn" style="background:#25D366;color:#fff" onclick="enviarAContacto()">ENVIAR ➤</button>`;
+}
+function enviarAContacto(){
+  let inp=document.getElementById('msgContacto'); if(!inp || !inp.value) return;
+  chatsPorContacto[contactoActual.nombre].push({de:'yo',txt:inp.value});
+  let t=inp.value.toLowerCase(); let resp='Jajaja qué chido 😂';
+  if(contactoActual.nombre.includes('NKL IA')) resp='Soy NKL IA 🤖 Te entendí: "'+inp.value+'". Llámame y te hablo con voz.';
+  if(contactoActual.nombre.includes('Mamá')) resp='Te quiero mucho hijo ❤️';
+  if(t.includes('hola')) resp='Holaaa 👋 ¿Qué onda?';
+  chatsPorContacto[contactoActual.nombre].push({de:'bot',txt:resp});
+  let idx=contactos.findIndex(c=>c.nombre==contactoActual.nombre);
+  abrirChatContacto(idx);
+}
+function llamarContacto(nombre){
+  let c=contactos.find(x=>x.nombre==nombre)||contactoActual;
+  contactoActual=c;
+  document.getElementById('callScreen').style.display='flex';
+  document.getElementById('callNombre').innerText=c.nombre;
+  document.getElementById('callAvatar').innerText=c.emoji;
+  document.getElementById('callAvatar').style.background=c.color;
+  document.getElementById('callEstado').innerText='📞 Llamando... solo voz, sin video';
+  document.getElementById('callTextoIA').innerText='Esperando que conteste...';
+  document.getElementById('callTiempo').innerText='00:00';
+  llamadaSeg=0; llamadaActiva=true;
+  clearInterval(llamadaTimer);
+  llamadaTimer=setInterval(()=>{ if(!llamadaActiva) return; llamadaSeg++; let m=String(Math.floor(llamadaSeg/60)).padStart(2,'0'); let s=String(llamadaSeg%60).padStart(2,'0'); document.getElementById('callTiempo').innerText=m+':'+s; },1000);
+  setTimeout(()=>{
+    if(!llamadaActiva) return;
+    document.getElementById('callEstado').innerText='✅ En llamada • Solo voz • IA contestó';
+    let texto='Hola soy '+c.nombre+'. ¡Qué bueno que me llamaste!';
+    if(c.nombre.includes('NKL IA')) texto='Hola soy NKL IA 🤖 ¡Ya contesté tu llamada! Pregúntame lo que quieras.';
+    document.getElementById('callTextoIA').innerText='🤖 IA dice: '+texto;
+    hablarConVoz(texto);
+  },2500);
+}
+function hablarConVoz(texto){ try{ speechSynthesis.cancel(); let u=new SpeechSynthesisUtterance(texto); u.lang='es-MX'; speechSynthesis.speak(u); }catch(e){} }
+function hablarIA(){ let f='¡Qué chido que me llamaste! ¿Qué quieres que te cuente?'; document.getElementById('callTextoIA').innerText='🤖 IA dice: '+f; hablarConVoz(f); }
+function colgar(){ llamadaActiva=false; clearInterval(llamadaTimer); try{ speechSynthesis.cancel(); if(streamVoz) streamVoz.getTracks().forEach(t=>t.stop()); }catch(e){} document.getElementById('callScreen').style.display='none'; alert('📞 Llamada terminada'); }
+function cerrarApp(){ document.getElementById('win').style.display='none'; let v=document.getElementById('camVideo'); if(v && v.srcObject){ v.srcObject.getTracks().forEach(t=>t.stop()); } }
+function pintarStore(filtro){
+  let l=document.getElementById('listaStore'); if(!l) return;
+  l.innerHTML = TODAS.filter(a=>a[0].toLowerCase().includes((filtro||'').toLowerCase())).map(a=>{
+    let inst = instaladas.includes(a[0]);
+    return `<div class="storeCard"><div class="icon" style="background:${colorPor(a[2])}">${a[1]}</div><div style="flex:1"><b>${a[0]}</b><br><small>${a[2]} • ⭐ 4.8 • Gratis</small></div><button class="btn" style="width:auto;padding:8px 14px;margin:0;background:${inst?'#eee':'#25D366'};color:${inst?'#000':'#fff'}" onclick="toggleInstalar('${a[0]}')">${inst?'✅ Instalada':'⬇️ INSTALAR'}</button></div>`;
+  }).join('') || '<p>No hay resultados</p>';
+}
+function buscarStore(v){ pintarStore(v); }
+function toggleInstalar(n){
+  if(instaladas.includes(n)){ instaladas=instaladas.filter(x=>x!=n); alert('🗑️ '+n+' desinstalada'); }
+  else {
+    if(instaladas.length>=120){ alert('🚫 Ya tienes 120 apps, desinstala una'); return; }
+    instaladas.push(n); alert('✅ '+n+' instalada! Está en MIS APPS INSTALADAS');
+  }
+  guardar(); renderHome(); pintarStore('');
+}
+function calc(c){ let p=document.getElementById('calcPantalla'); if(!p) return; if(c=='C') p.value=''; else if(c=='='){ try{p.value=eval(p.value)}catch(e){p.value='Error'} } else p.value+=c; }
+function guardarNota(){ let t=document.getElementById('notaTxt'); if(!t || !t.value) return; notas.push(t.value); guardar(); abrirApp('Notas'); }
+function crearArchivo(){ let n=document.getElementById('nuevoArchivo'); if(!n || !n.value) return; archivos.push(n.value); guardar(); abrirApp('Archivos'); }
+function borrarArchivo(i){ archivos.splice(i,1); guardar(); abrirApp('Archivos'); }
+async function encenderCam(){ try{ let s=await navigator.mediaDevices.getUserMedia({video:true}); document.getElementById('camVideo').srcObject=s; }catch(e){ alert('❌ No diste permiso real de cámara en Chrome.'); } }
+function tomarFoto(){ let v=document.getElementById('camVideo'); if(!v || !v.srcObject){ alert('Primero enciende la cámara'); return; } let c=document.createElement('canvas'); c.width=v.videoWidth; c.height=v.videoHeight; c.getContext('2d').drawImage(v,0,0); let url=c.toDataURL(); galeria.push(url); guardar(); let d=document.getElementById('fotoTomada'); if(d) d.innerHTML=`<img class="galImg" src="${url}"><p>✅ Foto guardada</p>`; }
+function buscarChrome(){ let q=document.getElementById('urlChrome'); let txt=q?q.value:''; let el=document.getElementById('resChrome'); if(el) el.innerHTML=`<b>Resultados para "${txt}":</b><br>• ${txt} - Wikipedia<br>• ${txt} - Noticias<br>• ${txt} - Videos NKL`; }
+function buscarGoogle(){ let q=document.getElementById('qGoogle'); let txt=q?q.value:''; let el=document.getElementById('resGoogle'); if(el) el.innerHTML=`<p>🔍 Resultados:</p><p><b>${txt}</b> - Todo sobre ${txt}</p>`; }
+function preguntIA(nombre){ let inp=document.getElementById('iaInput'); if(!inp || !inp.value) return; let q=inp.value; let r=`Buena pregunta: "${q}". Te explico paso a paso 🧠`; let chat=document.getElementById('iaChat'); if(chat) chat.innerHTML+=`<div class="chatMsg">${q}</div><div class="chatMsg bot">${r}</div>`; inp.value=''; }
+function actualizarHora(){
+  try{
+    let ahora=new Date();
+    let hora = ahora.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+    let fecha = ahora.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+    let hTop=document.getElementById('horaTop'); if(hTop) hTop.innerText=hora.slice(0,5);
+    let hGrande=document.getElementById('horaGrande'); if(hGrande) hGrande.innerText=hora;
+    let fTxt=document.getElementById('fechaTxt'); if(fTxt) fTxt.innerText=fecha;
+    let zTxt=document.getElementById('zonaTxt'); if(zTxt) zTxt.innerText='📍 '+pais+' • Hora real';
+    let pTop=document.getElementById('paisTop'); if(pTop) pTop.innerText=pais.split('/')[1]||'México';
+    let rg=document.getElementById('relojGrande'); if(rg) rg.innerText=hora.slice(0,5);
+  }catch(e){}
+}
+setInterval(actualizarHora,1000); actualizarHora();
+let pasoPermiso=0;
+const listaPermisos=[
+  {icon:'🎤',t:'Permiso REAL para chat de voz',txt:'Al dar PERMITIR, Chrome te va a abrir su ventana real arriba para usar tu micrófono.',key:'voz'},
+  {icon:'🖼️',t:'Permiso REAL para ver galería',txt:'Al dar PERMITIR, Chrome te va a abrir el selector de fotos real.',key:'galeria'},
+  {icon:'🕐',t:'Permiso REAL para ver la hora del país',txt:'Al dar PERMITIR, NKL PHONE usará la zona horaria real.',key:'hora'}
+];
+function pedirPermiso(i){ pasoPermiso=i; let p=listaPermisos[i]; document.getElementById('permIcon').innerText=p.icon; document.getElementById('permTitulo').innerText=p.t; document.getElementById('permTxt').innerText=p.txt; document.getElementById('perm').style.display='flex'; }
+async function permSiReal(){
+  let key=listaPermisos[pasoPermiso].key;
+  document.getElementById('perm').style.display='none';
+  if(key=='voz'){ try{ streamVoz = await navigator.mediaDevices.getUserMedia({audio:true}); permisos.voz=true; alert('✅ PERMISO REAL DE VOZ CONCEDIDO'); setTimeout(()=>{ if(streamVoz) streamVoz.getTracks().forEach(t=>t.stop()); },2000); }catch(e){ permisos.voz=false; alert('❌ Rechazaste el permiso real en Chrome.'); } }
+  if(key=='galeria'){ try{ document.getElementById('fileReal').click(); permisos.galeria=true; }catch(e){ permisos.galeria=false; } }
+  if(key=='hora'){ try{ pais = Intl.DateTimeFormat().resolvedOptions().timeZone; permisos.hora=true; alert('✅ Hora real: '+pais); actualizarHora(); }catch(e){} }
+  siguientePermiso();
+}
+function fotoRealElegida(e){ let f=e.target.files[0]; if(!f) return; let r=new FileReader(); r.onload=()=>{ galeria.push(r.result); guardar(); alert('✅ Foto real guardada en Galería'); }; r.readAsDataURL(f); }
+function pedirPermisoGaleriaReal(){ document.getElementById('fileReal').click(); permisos.galeria=true; }
+function permNo(){ permisos[listaPermisos[pasoPermiso].key]=false; siguientePermiso(); }
+function siguientePermiso(){ document.getElementById('perm').style.display='none'; if(pasoPermiso<2){ pasoPermiso++; setTimeout(()=>pedirPermiso(pasoPermiso),400); } else { alert('✅ Listo! Permisos reales configurados.'); } }
+renderHome();
+setTimeout(()=>pedirPermiso(0),800);
+</script>
+</body>
+</html>
